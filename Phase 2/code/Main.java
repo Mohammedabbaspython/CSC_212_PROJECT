@@ -54,13 +54,13 @@ public class Main {
                     break;
 
                 case "5":
-                    // List all drivers
-                    printDrivers();
+                    // Show the schedule of a rider or a driver
+                    showSchedule();
                     break;
 
                 case "6":
-                    // Search for drivers by vehicle type
-                    searchDriversByVehicleType();
+                    // Show statistics for all nine indexes
+                    showIndexStatistics();
                     break;
                 case "7":
                     // Add a rider
@@ -71,7 +71,7 @@ public class Main {
                     ridesWithinRange();
                     break;
                 case "9":
-
+                    findAvailableDrivers();
                     break;
                 case "10":
                     // Add a ride
@@ -311,18 +311,41 @@ public class Main {
         }
     }
 
-    private static void printDrivers() {
-        System.out.println("Here is the list of all the Drivers in the system: ");
-        LinkedList<IDriver> allDrivers = rideSystem.getAllDrivers();
-        if (allDrivers.empty()) {
-            System.out.println("There is no Drivers.");
-        } else {
-            allDrivers.findFirst();
-            while (!allDrivers.last()) {
-                System.out.println(allDrivers.retrieve().toString());
-                allDrivers.findNext();
+    private static void showSchedule() {
+        System.out.println("1. Rider\n2. Driver");
+        int personType = takeChoiceInput(2);
+
+        System.out.print("Enter ID: ");
+        int id = takeIntInput();
+
+        if (personType == 1) {
+            IRider rider = rideSystem.searchRiderById(id);
+            if (rider == null) {
+                System.out.println("There is no rider with the given ID.");
+            } else {
+                printRides(rider.getSchedule().inOrder());
             }
-            System.out.println(allDrivers.retrieve().toString());
+        } else {
+            IDriver driver = rideSystem.searchDriverById(id);
+            if (driver == null) {
+                System.out.println("There is no driver with the given ID.");
+            } else {
+                printRides(driver.getSchedule().inOrder());
+            }
+        }
+    }
+
+    private static void showIndexStatistics() {
+        for (IndexName index : IndexName.values()) {
+            int size = rideSystem.indexSize(index);
+            int height = rideSystem.indexHeight(index);
+            int minimumHeight = size == 0
+                    ? 0
+                    : 32 - Integer.numberOfLeadingZeros(size);
+
+            System.out.println(index + ": size=" + size
+                    + ", height=" + height
+                    + ", minimum possible height=" + minimumHeight);
         }
     }
 
@@ -417,4 +440,54 @@ public class Main {
 
         printRides(rideSystem.searchRidesByPickupTimeRange(from, to));
     }
+
+    private static void findAvailableDrivers() {
+        VehicleType vehicleType;
+
+        while (true) {
+            System.out.println("Enter VehicleType (SEDAN, LUXURY_SEDAN, SUV, VAN): ");
+            try {
+                vehicleType = VehicleType.valueOf(input.nextLine().trim().toUpperCase());
+                break;
+            } catch (IllegalArgumentException e) {
+                System.out.println("Invalid vehicle type entered. Try again.");
+            }
+        }
+
+        ITimeSlot timeSlot;
+
+        while (true) {
+            try {
+                System.out.println("Enter pickup time (MM/DD/YYYY HH:MM): ");
+                IDateTime start = new DateTime(input.nextLine());
+
+                System.out.println("Enter drop-off time (MM/DD/YYYY HH:MM): ");
+                IDateTime end = new DateTime(input.nextLine());
+
+                timeSlot = new TimeSlot(start, end);
+                break;
+            } catch (IllegalArgumentException e) {
+                System.out.println("Invalid date/time or time slot. Please try again.");
+            }
+        }
+
+        LinkedList<IDriver> available =
+                rideSystem.findAvailableDrivers(timeSlot, vehicleType);
+
+        if (available.empty()) {
+            System.out.println("No available drivers for that vehicle type and time slot.");
+            return;
+        }
+
+        System.out.println("Available drivers:");
+        available.findFirst();
+
+        while (!available.last()) {
+            System.out.println(available.retrieve());
+            available.findNext();
+        }
+
+        System.out.println(available.retrieve());
+    }
+    
 }

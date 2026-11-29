@@ -49,7 +49,7 @@ public class BST<K extends Comparable<K>, T> implements IBST<K, T> {
         }
         return current.data;
     }
-
+   
     public boolean insert(K key, T data) {
         BSTNode<K, T> p, q = current;
 

@@ -267,6 +267,7 @@ public class RideSharingSystem implements IRideSharingSystem {
                     cancelRide(ride.getRideId());
                 } else if (ride instanceof ISharedRide) {
                     ((ISharedRide) ride).removeParticipantById(riderId);
+                    rider.getSchedule().removeKey(ride.getTimeSlot());
                     if (((ISharedRide) ride).isEmpty()) {
                         cancelRide(ride.getRideId());
                     }
@@ -279,6 +280,7 @@ public class RideSharingSystem implements IRideSharingSystem {
                 cancelRide(ride.getRideId());
             } else if (ride instanceof ISharedRide) {
                 ((ISharedRide) ride).removeParticipantById(riderId);
+                rider.getSchedule().removeKey(ride.getTimeSlot());
                 if (((ISharedRide) ride).isEmpty()) {
                     cancelRide(ride.getRideId());
                 }
@@ -296,24 +298,37 @@ public class RideSharingSystem implements IRideSharingSystem {
     // Driver methods
     @Override
     public boolean addDriver(IDriver driver) {
-        return drivers.add(driver);
+        if (driver == null || driver.getVehicleType() == null || driver.getVehiclePlate() == null
+                || driversByID.findKey(driver.getId()) || driversByPlate.findKey(driver.getVehiclePlate())) {
+            return false;
+        }
+
+        driversByID.insert(driver.getId(), driver);
+        driversByPlate.insert(driver.getVehiclePlate(), driver);
+        driversByType.add(driver.getVehicleType(), driver.getId(), driver);
+        return true;
     }
 
     @Override
     public IDriver searchDriverById(int driverId) {
-        return drivers.findById(driverId);
+        if (driversByID.findKey(driverId)) {
+            return driversByID.retrieve();
+        }
+        return null;
     }
 
     @Override
     public LinkedList<IDriver> searchDriversByVehicleType(VehicleType vehicleType) {
-        return drivers.findByVehicleType(vehicleType);
-
+        IBST<Integer, IDriver> inner = driversByType.get(vehicleType);
+        if (inner == null) {
+            return new LinkedList<IDriver>();
+        }
+        return inner.inOrder();
     }
 
     @Override
     public LinkedList<IDriver> getAllDrivers() {
-        return drivers.getAll();
-
+        return driversByID.inOrder();
     }
 
     @Override
@@ -571,8 +586,32 @@ public class RideSharingSystem implements IRideSharingSystem {
 
     @Override
     public LinkedList<IDriver> findAvailableDrivers(ITimeSlot timeSlot, VehicleType vehicleType) {
-        // TODO Auto-generated method stub
-        return null;
+        LinkedList<IDriver> available = new LinkedList<IDriver>();
+
+        if (timeSlot == null || vehicleType == null) {
+            return available;
+        }
+
+        LinkedList<IDriver> drivers = searchDriversByVehicleType(vehicleType);
+        if (drivers.empty()) {
+            return available;
+        }
+
+        drivers.findFirst();
+        while (!drivers.last()) {
+            IDriver driver = drivers.retrieve();
+            if (!driver.getSchedule().findKey(timeSlot)) {
+                available.insert(driver);
+            }
+            drivers.findNext();
+        }
+
+        IDriver driver = drivers.retrieve();
+        if (!driver.getSchedule().findKey(timeSlot)) {
+            available.insert(driver);
+        }
+
+        return available;
     }
 
     // tree statistics
@@ -583,14 +622,62 @@ public class RideSharingSystem implements IRideSharingSystem {
 
     @Override
     public int indexSize(IndexName index) {
-        // TODO Auto-generated method stub
-        return 0;
+        if (index == null) {
+            throw new IllegalArgumentException("Index cannot be null.");
+        }
+
+        switch (index) {
+            case RIDERS_BY_ID:
+                return ridersByID.size();
+            case RIDERS_BY_NAME:
+                return ridersByNameIndex.size();
+            case RIDERS_BY_HOME_CITY:
+                return ridersByCityIndex.size();
+            case DRIVERS_BY_ID:
+                return driversByID.size();
+            case DRIVERS_BY_PLATE:
+                return driversByPlate.size();
+            case DRIVERS_BY_VEHICLE_TYPE:
+                return driversByTypeIndex.size();
+            case RIDES_BY_ID:
+                return ridesByID.size();
+            case RIDES_BY_PICKUP_LOCATION:
+                return ridesByPickupLocationIndex.size();
+            case RIDES_BY_PICKUP_TIME:
+                return ridesByPickupTimeIndex.size();
+            default:
+                throw new IllegalArgumentException("Unknown index: " + index);
+        }
     }
 
     @Override
     public int indexHeight(IndexName index) {
-        // TODO Auto-generated method stub
-        return 0;
+        if (index == null) {
+            throw new IllegalArgumentException("Index cannot be null.");
+        }
+
+        switch (index) {
+            case RIDERS_BY_ID:
+                return ridersByID.height();
+            case RIDERS_BY_NAME:
+                return ridersByNameIndex.height();
+            case RIDERS_BY_HOME_CITY:
+                return ridersByCityIndex.height();
+            case DRIVERS_BY_ID:
+                return driversByID.height();
+            case DRIVERS_BY_PLATE:
+                return driversByPlate.height();
+            case DRIVERS_BY_VEHICLE_TYPE:
+                return driversByTypeIndex.height();
+            case RIDES_BY_ID:
+                return ridesByID.height();
+            case RIDES_BY_PICKUP_LOCATION:
+                return ridesByPickupLocationIndex.height();
+            case RIDES_BY_PICKUP_TIME:
+                return ridesByPickupTimeIndex.height();
+            default:
+                throw new IllegalArgumentException("Unknown index: " + index);
+        }
     }
 
 }
