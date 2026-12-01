@@ -267,7 +267,6 @@ public class RideSharingSystem implements IRideSharingSystem {
                     cancelRide(ride.getRideId());
                 } else if (ride instanceof ISharedRide) {
                     ((ISharedRide) ride).removeParticipantById(riderId);
-                    rider.getSchedule().removeKey(ride.getTimeSlot());
                     if (((ISharedRide) ride).isEmpty()) {
                         cancelRide(ride.getRideId());
                     }
@@ -280,7 +279,6 @@ public class RideSharingSystem implements IRideSharingSystem {
                 cancelRide(ride.getRideId());
             } else if (ride instanceof ISharedRide) {
                 ((ISharedRide) ride).removeParticipantById(riderId);
-                rider.getSchedule().removeKey(ride.getTimeSlot());
                 if (((ISharedRide) ride).isEmpty()) {
                     cancelRide(ride.getRideId());
                 }
