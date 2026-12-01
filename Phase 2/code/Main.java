@@ -349,52 +349,6 @@ public class Main {
         }
     }
 
-    private static void searchDriversByVehicleType() {
-        System.out.println("Enter VehicleType (SEDAN, LUXURY_SEDAN, SUV, VAN): ");
-        try {
-            VehicleType vehicleType = VehicleType.valueOf(input.nextLine().trim().toUpperCase());// Converts String to
-                                                                                                 // Enum
-            LinkedList<IDriver> foundVehicleTypeDriver = rideSystem.searchDriversByVehicleType(vehicleType);
-            if (foundVehicleTypeDriver.empty()) {
-                System.out.println("There are no drivers with this vehicle type.");
-            } else {
-                foundVehicleTypeDriver.findFirst();
-                while (!foundVehicleTypeDriver.last()) {
-                    System.out.println(foundVehicleTypeDriver.retrieve().toString());
-                    foundVehicleTypeDriver.findNext();
-                }
-                System.out.println(foundVehicleTypeDriver.retrieve().toString());
-            }
-        } catch (IllegalArgumentException e) {
-            System.out.println("Invalid vehicle type entered.");
-        }
-    }
-
-    private static void addDriver() {
-        System.out.print("Enter Driver ID: ");
-
-        int id = takeIntInput();
-        System.out.print("Enter Driver Name: ");
-        String DriverName = input.nextLine();
-        System.out.print("Enter Phone Number: ");
-        String phoneNumber = input.nextLine();
-        System.out.print("Enter Vehicle Plate: ");
-        String vehiclePlate = input.nextLine();
-        System.out.print("Enter Vehicle Type (SEDAN, LUXURY_SEDAN, SUV, VAN): ");
-        try {
-            // Converts String to Enum
-            VehicleType vehicleType = VehicleType.valueOf(input.nextLine().trim().toUpperCase());
-            IDriver newDriver = new Driver(id, DriverName, phoneNumber, vehiclePlate, vehicleType);
-            if (rideSystem.addDriver(newDriver)) {
-                System.out.println("Driver added successfully.");
-            } else {
-                System.out.println("Failed to add driver.");
-            }
-        } catch (IllegalArgumentException e) {
-            System.out.println("Error: " + e.getMessage());
-        }
-    }
-
     private static void cancelRide() {
         System.out.println("Enter Ride ID: ");
         int id = takeIntInput();
