@@ -81,18 +81,18 @@ public class DateTime implements IDateTime {
     @Override
     public int compareTo(IDateTime other) {
         if (this.year != other.getYear()) {
-            return this.year - other.getYear();
+            return Integer.compare(this.year, other.getYear());
         }
         if (this.month != other.getMonth()) {
-            return this.month - other.getMonth();
+            return Integer.compare(this.month, other.getMonth());
         }
         if (this.day != other.getDay()) {
-            return this.day - other.getDay();
+            return Integer.compare(this.day, other.getDay());
         }
         if (this.hour != other.getHour()) {
-            return this.hour - other.getHour();
+            return Integer.compare(this.hour, other.getHour());
         }
-        return this.minute - other.getMinute();
+        return Integer.compare(this.minute, other.getMinute());
     }
 
     @Override
