@@ -205,6 +205,9 @@ public class RideSharingSystem implements IRideSharingSystem {
         if (rider == null) {
             return false;
         }
+        if (rider.getName() == null || rider.getHomeCity() == null) {
+            return false;
+        }
         if (ridersByID.findKey(rider.getId())) {
             return false;
         }
@@ -224,6 +227,9 @@ public class RideSharingSystem implements IRideSharingSystem {
 
     @Override
     public LinkedList<IRider> searchRidersByName(String fullName) {
+        if (fullName == null) {
+            return new LinkedList<IRider>();
+        }
         IBST<Integer, IRider> inner = ridersByName.get(fullName);
         if (inner == null) {
             return new LinkedList<IRider>();
@@ -234,6 +240,9 @@ public class RideSharingSystem implements IRideSharingSystem {
 
     @Override
     public LinkedList<IRider> searchRidersByHomeCity(String homeCity) {
+        if (homeCity == null) {
+            return new LinkedList<IRider>();
+        }
         IBST<Integer, IRider> inner = ridersByCity.get(homeCity);
         if (inner == null) {
             return new LinkedList<IRider>();
@@ -317,6 +326,9 @@ public class RideSharingSystem implements IRideSharingSystem {
 
     @Override
     public LinkedList<IDriver> searchDriversByVehicleType(VehicleType vehicleType) {
+        if (vehicleType == null) {
+            return new LinkedList<IDriver>();
+        }
         IBST<Integer, IDriver> inner = driversByType.get(vehicleType);
         if (inner == null) {
             return new LinkedList<IDriver>();
@@ -466,6 +478,9 @@ public class RideSharingSystem implements IRideSharingSystem {
 
     @Override
     public LinkedList<IRide> searchRidesByPickupLocation(String pickupLocation) {
+        if (pickupLocation == null) {
+            return new LinkedList<IRide>();
+        }
         IBST<Integer, IRide> rides = ridesByPickupLocation.get(pickupLocation);
         if (rides == null) {
             return new LinkedList<IRide>();
@@ -477,6 +492,9 @@ public class RideSharingSystem implements IRideSharingSystem {
     public LinkedList<IRide> searchRidesByRiderName(String riderName) {
         IBST<Integer, IRide> rides = new BST<Integer, IRide>();
 
+        if (riderName == null) {
+            return rides.inOrder();
+        }
         IBST<Integer, IRider> ridersBST = ridersByName.get(riderName);
 
         if (ridersBST == null) {

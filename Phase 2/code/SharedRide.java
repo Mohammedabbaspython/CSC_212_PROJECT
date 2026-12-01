@@ -19,6 +19,9 @@ public class SharedRide extends Ride implements ISharedRide {
 
     @Override
     public boolean addParticipant(IRider rider) {
+        if (rider == null) {
+            return false;
+        }
         return participants.insert(rider.getId(), rider);
     }
 
