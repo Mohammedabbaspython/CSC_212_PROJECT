@@ -449,11 +449,11 @@ public class RideSharingSystem implements IRideSharingSystem {
         // remove from schedules
         driver.getSchedule().removeKey(timeSlot);
 
-        if (ride instanceof PrivateRide) {
-            rider = ((PrivateRide) ride).getRider();
+        if (ride instanceof IPrivateRide) {
+            rider = ((IPrivateRide) ride).getRider();
             rider.getSchedule().removeKey(timeSlot);
-        } else if (ride instanceof SharedRide) {
-            riders = ((SharedRide) ride).getParticipants();
+        } else if (ride instanceof ISharedRide) {
+            riders = ((ISharedRide) ride).getParticipants();
 
             if (!riders.empty()) {
                 riders.findFirst();
@@ -549,7 +549,7 @@ public class RideSharingSystem implements IRideSharingSystem {
 
         IRide ride = ridesByID.retrieve();
 
-        if (ride instanceof SharedRide) {
+        if (ride instanceof ISharedRide) {
             riders = ((ISharedRide) ride).getParticipants();
         }
 
