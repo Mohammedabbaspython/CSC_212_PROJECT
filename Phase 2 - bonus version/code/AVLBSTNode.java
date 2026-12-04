@@ -2,14 +2,31 @@ public class AVLBSTNode<K, T> {
     public K key;
     public T data;
     public AVLBSTNode<K, T> left, right;
-    public int balance;
+    public int height;
 
     public int getBalance() {
-        return balance;
+        int lh, rh;
+        if (left == null) {
+            lh = 0;
+        } else {
+            lh = left.getBalance();
+        }
+
+        if(right == null) {
+            rh = 0;
+        } else {
+            rh = right.getBalance();
+        }
+
+        return rh - lh;
     }
 
-    public void setBalance(int balance) {
-        this.balance = balance;
+    public void incHeight() {
+        this.height++;
+    }
+
+    public void decHeight() {
+        this.height--;
     }
 
     public AVLBSTNode(K key, T data) {
@@ -22,8 +39,7 @@ public class AVLBSTNode<K, T> {
         this.data = data;
         this.left = left;
         this.right = right;
-        this.balance = 0;
+        this.height = 1;
     }
 
-    
 }

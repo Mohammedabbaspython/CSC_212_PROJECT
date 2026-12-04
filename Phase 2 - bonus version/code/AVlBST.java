@@ -50,7 +50,21 @@ public class AVLBST<K extends Comparable<K>, T> implements IBST<K, T> {
         return current.data;
     }
 
-    private void updateBalance(){
+    private void updateBalance(AVLBSTNode<K, T> p, AVLBSTNode<K, T> t, boolean inc) {
+        if (p == null || t == null || p.key.compareTo(t.key) == 0) {
+            return;
+        }
+
+        if (p.key.compareTo(t.key) > 0) {
+            updateBalance(p.right, t, inc);
+        } else {
+            updateBalance(p.left, t, inc);
+        }
+        if (inc) {
+            p.incHeight();
+        } else {
+            p.decHeight();
+        }
 
     }
 
