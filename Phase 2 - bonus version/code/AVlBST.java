@@ -1,5 +1,5 @@
 public class AVLBST<K extends Comparable<K>, T> implements IBST<K, T> {
-    private BSTNode<K, T> root, current;
+    private AVLBSTNode<K, T> root, current;
     private int count;
 
     public AVLBST() {
@@ -20,7 +20,7 @@ public class AVLBST<K extends Comparable<K>, T> implements IBST<K, T> {
     }
 
     public boolean findKey(K key) {
-        BSTNode<K, T> p = root, q = root;
+        AVLBSTNode<K, T> p = root, q = root;
 
         if (empty())
             return false;
@@ -63,14 +63,14 @@ public class AVLBST<K extends Comparable<K>, T> implements IBST<K, T> {
     }
 
     public boolean insert(K key, T data) {
-        BSTNode<K, T> p, q = current;
+        AVLBSTNode<K, T> p, q = current;
 
         if (findKey(key)) {
             current = q;
             return false;
         }
 
-        p = new BSTNode<K, T>(key, data);
+        p = new AVLBSTNode<K, T>(key, data);
         if (empty()) {
             root = current = p;
             count++;
@@ -88,7 +88,7 @@ public class AVLBST<K extends Comparable<K>, T> implements IBST<K, T> {
     }
 
     public boolean removeKey(K key) {
-        BSTNode<K, T> p = root, q = null;
+        AVLBSTNode<K, T> p = root, q = null;
         boolean found = false;
         while (p != null && !found) {
             int res = key.compareTo(p.key);
@@ -103,7 +103,7 @@ public class AVLBST<K extends Comparable<K>, T> implements IBST<K, T> {
             }
             if (found) {
                 if (p.left != null && p.right != null) {
-                    BSTNode<K, T> min = p.right;
+                    AVLBSTNode<K, T> min = p.right;
                     q = p;
                     while (min.left != null) {
                         q = min;
@@ -124,8 +124,8 @@ public class AVLBST<K extends Comparable<K>, T> implements IBST<K, T> {
         return false;
     }
 
-    private void deleteNode(BSTNode<K, T> p, BSTNode<K, T> q) {
-        BSTNode<K, T> child;
+    private void deleteNode(AVLBSTNode<K, T> p, AVLBSTNode<K, T> q) {
+        AVLBSTNode<K, T> child;
         if (p.left != null) {
             child = p.left;
         } else {
@@ -148,7 +148,7 @@ public class AVLBST<K extends Comparable<K>, T> implements IBST<K, T> {
         return list;
     }
 
-    private void inOrderHelper(BSTNode<K, T> p, LinkedList<T> list) {
+    private void inOrderHelper(AVLBSTNode<K, T> p, LinkedList<T> list) {
         if (p != null) {
             inOrderHelper(p.left, list);
             list.insert(p.data);
@@ -163,7 +163,7 @@ public class AVLBST<K extends Comparable<K>, T> implements IBST<K, T> {
         return list;
     }
 
-    private void rangeSearchHelper(BSTNode<K, T> p, K low, K high, LinkedList<T> list) {
+    private void rangeSearchHelper(AVLBSTNode<K, T> p, K low, K high, LinkedList<T> list) {
         if (p == null) {
             return;
         }
@@ -184,7 +184,7 @@ public class AVLBST<K extends Comparable<K>, T> implements IBST<K, T> {
         return heightHelper(root);
     }
 
-    private int heightHelper(BSTNode<K, T> p) {
+    private int heightHelper(AVLBSTNode<K, T> p) {
         if (p == null) {
             return 0;
         }
@@ -201,7 +201,7 @@ public class AVLBST<K extends Comparable<K>, T> implements IBST<K, T> {
         return nbKeyCompHelper(root, key);
     }
 
-    private int nbKeyCompHelper(BSTNode<K, T> p, K key) {
+    private int nbKeyCompHelper(AVLBSTNode<K, T> p, K key) {
         if (p == null) {
             return 0;
         }

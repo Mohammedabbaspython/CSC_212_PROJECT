@@ -4,7 +4,7 @@ public class SharedRide extends Ride implements ISharedRide {
     public SharedRide(int rideId, String pickupLocation, String dropoffLocation, ITimeSlot timeSlot, IDriver driver) {
         super(rideId, pickupLocation, dropoffLocation, timeSlot, driver);
 
-        participants = new BST<Integer, IRider>();
+        participants = new AVLBST<Integer, IRider>();
     }
 
     @Override

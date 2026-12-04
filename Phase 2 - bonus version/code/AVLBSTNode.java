@@ -1,7 +1,7 @@
 public class AVLBSTNode<K, T> {
     public K key;
     public T data;
-    public BSTNode<K, T> left, right;
+    public AVLBSTNode<K, T> left, right;
     public int balance;
 
     public int getBalance() {
@@ -17,7 +17,7 @@ public class AVLBSTNode<K, T> {
         this(key, data, null, null);
     }
 
-    public AVLBSTNode(K key, T data, BSTNode<K, T> left, BSTNode<K, T> right) {
+    public AVLBSTNode(K key, T data, AVLBSTNode<K, T> left, AVLBSTNode<K, T> right) {
         this.key = key;
         this.data = data;
         this.left = left;

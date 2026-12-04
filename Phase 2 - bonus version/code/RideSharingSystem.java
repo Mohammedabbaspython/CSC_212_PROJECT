@@ -33,29 +33,29 @@ public class RideSharingSystem implements IRideSharingSystem {
 
     public RideSharingSystem() {
         // Riders
-        ridersByID = new BST<Integer, IRider>();
+        ridersByID = new AVLBST<Integer, IRider>();
 
-        ridersByNameIndex = new BST<String, IBST<Integer, IRider>>();
+        ridersByNameIndex = new AVLBST<String, IBST<Integer, IRider>>();
         ridersByName = new NonUniqueIndexHelper<String, Integer, IRider>(ridersByNameIndex);
 
-        ridersByCityIndex = new BST<String, IBST<Integer, IRider>>();
+        ridersByCityIndex = new AVLBST<String, IBST<Integer, IRider>>();
         ridersByCity = new NonUniqueIndexHelper<String, Integer, IRider>(ridersByCityIndex);
 
         // Drivers
-        driversByID = new BST<Integer, IDriver>();
+        driversByID = new AVLBST<Integer, IDriver>();
 
-        driversByPlate = new BST<String, IDriver>();
+        driversByPlate = new AVLBST<String, IDriver>();
 
-        driversByTypeIndex = new BST<VehicleType, IBST<Integer, IDriver>>();
+        driversByTypeIndex = new AVLBST<VehicleType, IBST<Integer, IDriver>>();
         driversByType = new NonUniqueIndexHelper<VehicleType, Integer, IDriver>(driversByTypeIndex);
 
         // Rides
-        ridesByID = new BST<Integer, IRide>();
+        ridesByID = new AVLBST<Integer, IRide>();
 
-        ridesByPickupLocationIndex = new BST<String, IBST<Integer, IRide>>();
+        ridesByPickupLocationIndex = new AVLBST<String, IBST<Integer, IRide>>();
         ridesByPickupLocation = new NonUniqueIndexHelper<String, Integer, IRide>(ridesByPickupLocationIndex);
 
-        ridesByPickupTimeIndex = new BST<IDateTime, IBST<Integer, IRide>>();
+        ridesByPickupTimeIndex = new AVLBST<IDateTime, IBST<Integer, IRide>>();
         ridesByPickupTime = new NonUniqueIndexHelper<IDateTime, Integer, IRide>(ridesByPickupTimeIndex);
 
         ridesIDCounter = 0;
@@ -490,7 +490,7 @@ public class RideSharingSystem implements IRideSharingSystem {
 
     @Override
     public LinkedList<IRide> searchRidesByRiderName(String riderName) {
-        IBST<Integer, IRide> rides = new BST<Integer, IRide>();
+        IBST<Integer, IRide> rides = new AVLBST<Integer, IRide>();
 
         if (riderName == null) {
             return rides.inOrder();

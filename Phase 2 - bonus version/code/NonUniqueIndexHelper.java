@@ -8,7 +8,7 @@ public class NonUniqueIndexHelper<KOuter extends Comparable<KOuter>, KInner exte
     public boolean add(KOuter ko, KInner ki, T data) {
         // navigate to key node and add key if does not exist and initialize inner bst
         if (!indexIBST.findKey(ko)) {
-            indexIBST.insert(ko, new BST<KInner, T>());
+            indexIBST.insert(ko, new AVLBST<KInner, T>());
         }
 
         // insert into inner bst

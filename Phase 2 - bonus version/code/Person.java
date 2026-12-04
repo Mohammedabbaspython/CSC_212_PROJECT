@@ -1,7 +1,7 @@
 public abstract class Person implements IPerson {
     private String name;
     private String phoneNumber;
-    private IBST<ITimeSlot, IRide> schedule = new BST<ITimeSlot, IRide>();
+    private IBST<ITimeSlot, IRide> schedule = new AVLBST<ITimeSlot, IRide>();
     private int id;
 
     public Person(int id, String name, String phoneNumber) {
