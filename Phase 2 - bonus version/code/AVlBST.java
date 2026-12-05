@@ -50,110 +50,151 @@ public class AVLBST<K extends Comparable<K>, T> implements IBST<K, T> {
         return current.data;
     }
 
-    private void updateBalance(AVLBSTNode<K, T> p, AVLBSTNode<K, T> t, boolean inc) {
-        if (p == null || t == null || p.key.compareTo(t.key) == 0) {
-            return;
+    private int nodeHeight(AVLBSTNode<K, T> p) {
+        if (p == null) {
+            return 0;
         }
 
-        if (p.key.compareTo(t.key) > 0) {
-            updateBalance(p.right, t, inc);
-        } else {
-            updateBalance(p.left, t, inc);
-        }
-        if (inc) {
-            p.incHeight();
-        } else {
-            p.decHeight();
-        }
-
+        return p.getHeight();
     }
 
-    private void leftRotate(AVLBST<K, T> n) {
-
+    private void updateHeight(AVLBSTNode<K, T> p) {
+        if (nodeHeight(p.left) > nodeHeight(p.right)) {
+            p.setHeight(1 + nodeHeight(p.left));
+        } else {
+            p.setHeight(1 + nodeHeight(p.right));
+        }
     }
 
-    private void rightRotate(AVLBST<K, T> n) {
-        
+    private AVLBSTNode<K, T> leftRotate(AVLBSTNode<K, T> n) {
+        AVLBSTNode<K, T> tmp = n.right.left;
+
+        n.right.left = n;
+        n = n.right;
+        n.left.right = tmp;
+
+        updateHeight(n.left); // old root first
+        updateHeight(n);
+
+        return n;
+    }
+
+    private AVLBSTNode<K, T> rightRotate(AVLBSTNode<K, T> n) {
+        AVLBSTNode<K, T> tmp = n.left.right;
+
+        n.left.right = n;
+        n = n.left;
+        n.right.left = tmp;
+
+        updateHeight(n.right);
+        updateHeight(n);
+
+        return n;
+    }
+
+    private AVLBSTNode<K, T> rebalance(AVLBSTNode<K, T> n) {
+        updateHeight(n);
+
+        if (n.getBalance() == 2) {
+            if (n.right.getBalance() >= 0) {
+                n = leftRotate(n);
+            } else {
+                n.right = rightRotate(n.right);
+                n = leftRotate(n);
+            }
+        } else if (n.getBalance() == -2) {
+            if (n.left.getBalance() <= 0) {
+                n = rightRotate(n);
+            } else {
+                n.left = leftRotate(n.left);
+                n = rightRotate(n);
+            }
+        }
+
+        return n;
     }
 
     public boolean insert(K key, T data) {
-        AVLBSTNode<K, T> p, q = current;
+        AVLBSTNode<K, T> q = current;
 
         if (findKey(key)) {
             current = q;
             return false;
         }
+        root = insertHelper(root, key, data);
+        count++;
+        findKey(key);
+        return true;
+    }
 
-        p = new AVLBSTNode<K, T>(key, data);
-        if (empty()) {
-            root = current = p;
-            count++;
-            return true;
-        } else {
-            if (key.compareTo(current.key) < 0) {
-                current.left = p;
-            } else {
-                current.right = p;
-            }
-            current = p;
-            count++;
-            return true;
+    private AVLBSTNode<K, T> insertHelper(AVLBSTNode<K, T> n, K key, T data) {
+        if (n == null) {
+            return new AVLBSTNode<K, T>(key, data);
         }
+
+        AVLBSTNode<K, T> tmp;
+
+        if (n.key.compareTo(key) < 0) {
+            tmp = insertHelper(n.right, key, data);
+            n.right = tmp;
+
+        } else {
+            tmp = insertHelper(n.left, key, data);
+            n.left = tmp;
+        }
+
+        return rebalance(n);
+
     }
 
     public boolean removeKey(K key) {
-        AVLBSTNode<K, T> p = root, q = null;
-        boolean found = false;
-        while (p != null && !found) {
-            int res = key.compareTo(p.key);
-            if (res == 0)
-                found = true;
-            else {
-                q = p;
-                if (res < 0)
-                    p = p.left;
-                else
-                    p = p.right;
-            }
-            if (found) {
-                if (p.left != null && p.right != null) {
-                    AVLBSTNode<K, T> min = p.right;
-                    q = p;
-                    while (min.left != null) {
-                        q = min;
-                        min = min.left;
-                    }
-                    p.key = min.key;
-                    p.data = min.data;
-                    deleteNode(min, q);
-                } else {
-                    deleteNode(p, q);
-                }
-                current = root;
-                count--;
-                return true;
+        AVLBSTNode<K, T> q = current;
 
-            }
+        if (!findKey(key)) {
+            current = q;
+            return false;
+
         }
-        return false;
+
+        root = removeHelper(root, key);
+        current = root;
+
+        count--;
+        return true;
     }
 
-    private void deleteNode(AVLBSTNode<K, T> p, AVLBSTNode<K, T> q) {
-        AVLBSTNode<K, T> child;
-        if (p.left != null) {
-            child = p.left;
-        } else {
-            child = p.right;
+    private AVLBSTNode<K, T> removeHelper(AVLBSTNode<K, T> n, K key) {
+        if (n == null) {
+            return null;
         }
-        if (q == null) {
-            root = child;
+
+        if (n.key.compareTo(key) < 0) {
+            n.right = removeHelper(n.right, key);
+        } else if (n.key.compareTo(key) > 0) {
+            n.left = removeHelper(n.left, key);
         } else {
-            if (p.key.compareTo(q.key) < 0) {
-                q.left = child;
+            if (n.left == null) {
+                return n.right;
+            } else if (n.right == null) {
+                return n.left;
             } else {
-                q.right = child;
+                AVLBSTNode<K, T> min = n.right;
+
+                // smallest node in right
+                while (min.left != null) {
+                    min = min.left;
+                }
+
+                n.key = min.key;
+                n.data = min.data;
+
+                n.right = removeHelper(n.right, n.key);
             }
+            
         }
+
+        return rebalance(n);
+
     }
 
     public LinkedList<T> inOrder() {
@@ -195,20 +236,7 @@ public class AVLBST<K extends Comparable<K>, T> implements IBST<K, T> {
     }
 
     public int height() {
-        return heightHelper(root);
-    }
-
-    private int heightHelper(AVLBSTNode<K, T> p) {
-        if (p == null) {
-            return 0;
-        }
-        int leftHeight = heightHelper(p.left);
-        int rightHeight = heightHelper(p.right);
-        if (leftHeight > rightHeight) {
-            return leftHeight + 1;
-        } else {
-            return rightHeight + 1;
-        }
+        return nodeHeight(root);
     }
 
     public int nbKeyComp(K key) {

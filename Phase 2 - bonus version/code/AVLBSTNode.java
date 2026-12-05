@@ -9,24 +9,24 @@ public class AVLBSTNode<K, T> {
         if (left == null) {
             lh = 0;
         } else {
-            lh = left.getBalance();
+            lh = left.height;
         }
 
         if(right == null) {
             rh = 0;
         } else {
-            rh = right.getBalance();
+            rh = right.height;
         }
 
         return rh - lh;
     }
 
-    public void incHeight() {
-        this.height++;
+    public void setHeight(int height) {
+        this.height = height;
     }
 
-    public void decHeight() {
-        this.height--;
+    public int getHeight() {
+        return height;
     }
 
     public AVLBSTNode(K key, T data) {
