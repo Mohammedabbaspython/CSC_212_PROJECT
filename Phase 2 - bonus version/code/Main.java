@@ -7,9 +7,9 @@ public class Main {
 
     public static void main(String args[]) {
         // loading
-        int nrr = rideSystem.loadRidersFromCSV("Phase 2/riders_100.csv");
-        int nd = rideSystem.loadDriversFromCSV("Phase 2/drivers_30.csv");
-        int nr = rideSystem.loadRidesFromCSV("Phase 2/rides_40.csv");
+        int nrr = rideSystem.loadRidersFromCSV("Phase 2 - bonus version/riders_100.csv");
+        int nd = rideSystem.loadDriversFromCSV("Phase 2 - bonus version/drivers_30.csv");
+        int nr = rideSystem.loadRidesFromCSV("Phase 2 - bonus version/rides_40.csv");
 
         if (nrr == -1) {
             System.out.println("loading riders failed");
