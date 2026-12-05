@@ -20,12 +20,12 @@ public class BST<K extends Comparable<K>, T> implements IBST<K, T> {
     }
 
     public boolean findKey(K key) {
-        BSTNode<K, T> p = root, q = root;
+        BSTNode<K, T> p = root, q = root; 
 
-        if (empty())
+        if (empty()) 
             return false;
 
-        while (p != null) {
+        while (p != null) { 
             q = p;
             int res = key.compareTo(p.key);
             if (res == 0) {
@@ -89,6 +89,7 @@ public class BST<K extends Comparable<K>, T> implements IBST<K, T> {
                 else
                     p = p.right;
             }
+        }
             if (found) {
                 if (p.left != null && p.right != null) {
                     BSTNode<K, T> min = p.right;
@@ -108,7 +109,7 @@ public class BST<K extends Comparable<K>, T> implements IBST<K, T> {
                 return true;
 
             }
-        }
+        
         return false;
     }
 
